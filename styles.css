@@ -340,6 +340,7 @@ main > section, .practice details { scroll-margin-top: 60px; }
 .plain-code { width: 100%; background: #081a13; color: #fff; border: 0; border-radius: 12px; padding: 14px; font: 15px/1.6 var(--mono); }
 .CodeMirror { height: auto; background: transparent; color: #e4f2ea; font: 15px/1.700 var(--mono); border-radius: 14px; }
 .CodeMirror-lines { padding: 10px 0; }
+.own-code .CodeMirror-lines { min-height: 260px; }
 .CodeMirror-gutters { background: transparent; border: 0; }
 .CodeMirror-linenumber { color: #86a897; }
 .CodeMirror-cursor { border-left: 2px solid var(--tag); }

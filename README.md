@@ -10,7 +10,7 @@ A simple, unofficial study site for USACO Bronze. It teaches one idea at a time,
 
 - **Makes you a plan.** It asks seven quick questions, then shows one thing to do next and counts down to your contest.
 - **Teaches 12 Bronze topics.** Each has a plain explanation, an interactive visual, and a real USACO problem with every line of the solution explained.
-- **Lets you practice.** There are 35 practice problems with hints, solutions and a Python editor. The help fades from most of the code, to a blank page.
+- **Lets you practice.** There are 35 practice problems with hints, solutions and a Python editor. Every editor starts empty, so you choose how to solve it.
 - **Explains the contest.** Timers, partial credit, promotion, and what isn't allowed.
 
 ## Run it on your computer
