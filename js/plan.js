@@ -17,7 +17,8 @@ window.PLAN = (() => {
   // The questions we ask the first time. Every answer changes something.
   const QUESTIONS = [
     { id: 'name', kind: 'text', ask: 'What should we call you?', why: 'A first name or nickname is fine. You can leave it blank.' },
-    { id: 'python', ask: 'How well do you know Python?', options: [['new', 'I\'m still learning the basics', 'Loops and lists are new to me'], ['ok', 'I know the basics', 'I can use loops, lists and functions'], ['good', 'I\'m comfortable', 'I can write a program without looking much up']] },
+    { id: 'lang', ask: 'Which language do you want to use?', why: 'Pick the one you know, or the one you use at school. You can switch at any time.', options: [['python', 'Python', 'Shorter to write, and easier to start with'], ['java', 'Java', 'More to type, but it runs faster']] },
+    { id: me => me.lang === 'java' ? 'java' : 'python', ask: me => `How well do you know ${me.lang === 'java' ? 'Java' : 'Python'}?`, options: [['new', 'I\'m still learning the basics', 'Loops and lists are new to me'], ['ok', 'I know the basics', 'I can use loops, lists and functions'], ['good', 'I\'m comfortable', 'I can write a program without looking much up']] },
     { id: 'usaco', ask: 'Have you done a USACO contest before?', options: [['never', 'No, this is new to me', 'We\'ll start by explaining how it works'], ['some', 'Yes, but I didn\'t get far', ''], ['close', 'Yes, and I solved at least one problem', '']] },
     { id: 'contest', ask: 'Which contest are you getting ready for?', why: 'We use this to count down the days. You can change it later.', options: () => [...coming().map(d => [d.id, d.name, d.text]), ['none', 'I\'m not sure yet', 'No countdown, just learning']] },
     { id: 'hours', ask: 'How much time can you spend each week?', options: [['1', 'About 1 hour', ''], ['3', 'About 3 hours', ''], ['5', 'About 5 hours', ''], ['8', '8 hours or more', '']] },
@@ -28,7 +29,7 @@ window.PLAN = (() => {
   const TIPS = {
     read: ['Work through the sample by hand', 'Before you code, get from the sample input to the sample output with a pencil. If you can\'t, read the problem again. You have missed a rule.'],
     idea: ['Start with the slow way', 'Ask yourself: if the computer had unlimited time, what could it try? Write that down first. In Bronze, it is often already the answer.'],
-    code: ['Write the steps in plain words first', 'Put each step in your code as a comment, then fill in the Python under it. Run it after every few lines, not just at the end.'],
+    code: ['Write the steps in plain words first', 'Put each step in your code as a comment, then fill in the code under it. Run it after every few lines, not just at the end.'],
     slow: ['Check N and the edges', 'Look at how big N can be before you choose a method. When a test fails, try the smallest input, and one where all the numbers are equal.']
   };
 

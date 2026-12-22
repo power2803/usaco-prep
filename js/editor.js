@@ -1,4 +1,4 @@
-// Saved progress, and the Python editors.
+// Saved progress, and the code editors.
 // server.py keeps progress in my-progress.json, so every browser on this
 // computer shares it. Without server.py, it stays in this browser instead.
 window.STORE = (() => {
@@ -100,7 +100,8 @@ window.EDITOR = (() => {
 
   // host: where to put it. o: { cpid, code, sample, onLine, tests, onSolved, label }
   function mount(host, o) {
-    const saved = o.tests ? STORE.draft(o.cpid) : null;
+    const { run: RUN, name, mode, blank } = LANG.now, key = LANG.draft(o.cpid);
+    const saved = o.tests ? STORE.draft(key) : null;
     const resetText = o.code ? 'Reset code' : 'Clear code';
     host.innerHTML = `
       <div class="ide${o.tests ? ' own-code' : ''}">
@@ -123,7 +124,7 @@ window.EDITOR = (() => {
     let cm = null;
     if (window.CodeMirror) {
       cm = CodeMirror.fromTextArea(area, {
-        mode: 'python', lineNumbers: true, indentUnit: 4, viewportMargin: Infinity, inputStyle: 'contenteditable',
+        mode, lineNumbers: true, indentUnit: 4, viewportMargin: Infinity, inputStyle: 'contenteditable',
         extraKeys: { Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection('    ', 'end'), 'Shift-Tab': c => c.indentSelection('subtract'), Esc: c => c.getInputField().blur(), 'Cmd-Enter': () => run(), 'Ctrl-Enter': () => run() }
       });
       cm.getInputField().setAttribute('aria-label', o.label);
@@ -144,11 +145,11 @@ window.EDITOR = (() => {
       if (wrong !== null) cm.addLineClass(wrong, 'background', 'cm-bad');
     };
     if (o.tests) {
-      const keep = () => STORE.setDraft(o.cpid, get());
+      const keep = () => STORE.setDraft(key, get());
       if (cm) cm.on('change', keep); else area.oninput = keep;
     }
     if (cm && o.onLine) cm.on('cursorActivity', () => { if (cm.hasFocus()) o.onLine(cm.getCursor().line); });
-    cm?.on('focus', PY.warm);
+    cm?.on('focus', RUN.warm);
 
     let busy = false, stopped = false;
     const working = on => {
@@ -156,9 +157,9 @@ window.EDITOR = (() => {
       host.querySelectorAll('[data-a=run],[data-a=check],[data-a=reset]').forEach(b => { b.disabled = on; });
       $('[data-a=stop]').hidden = !on;
     };
-    const wait = () => PY.loaded ? 'Running...' : 'Getting Python ready. The first time takes a few seconds...';
+    const wait = () => RUN.loaded ? 'Running...' : `Getting ${name} ready. The first time takes a few seconds...`;
     const showError = err => {
-      const e = PY.explain(err);
+      const e = RUN.explain(err);
       markError(err.line);
       return `<b class="bad">${esc(e.title)}</b>${e.tip ? `<span class="tip">${esc(e.tip)}</span>` : ''}`;
     };
@@ -167,10 +168,10 @@ window.EDITOR = (() => {
       if (busy) return;
       working(true); markError(null); out.textContent = wait();
       const code = get(), input = $('.in').value + '\n';
-      const r = await PY.run(code, input);
+      const r = await RUN.run(code, input);
       working(false);
       const text = tidy(r.out);
-      out.innerHTML = esc(text) + (r.err ? (text ? '\n' : '') + showError(r.err) : text ? '' : '<i>Your code ran, but it didn\'t print anything.</i>');
+      out.innerHTML = esc(text) + (r.err ? (text ? '\n' : '') + showError(r.err) : text ? '' : `<i>${blank}</i>`);
     }
 
     async function check() {
@@ -182,14 +183,8 @@ window.EDITOR = (() => {
       let pass = 0, first = null;
       for (let n = 0; n < o.tests.length; n++) {
         let [input, want] = o.tests[n], note = '';
-        if (input.gen) { // a huge test: Python makes the input, so we don't have to store it
-          note = input.note;
-          const made = await PY.run(input.gen + '\nimport sys; sys.stdout.write(data)', '');
-          if (stopped) break;
-          if (made.err) { first ??= { n, r: { out: '', err: { type: 'Offline' } }, input: '', want }; break; }
-          input = made.out;
-        }
-        const r = await PY.run(code, input);
+        if (input.gen) { note = input.note; input = MAKE(input.gen); } // a huge test, made here so we don't have to store it
+        const r = await RUN.run(code, input);
         if (stopped) break;
         if (r.err?.type === 'Offline') { first = { n, r, input, want, note }; break; }
         const ok = !r.err && same(r.out, want);
@@ -217,11 +212,11 @@ window.EDITOR = (() => {
       const b = e.target.closest('button'), a = b?.dataset.a;
       if (a === 'run') run();
       if (a === 'check') check();
-      if (a === 'stop') { stopped = true; PY.stop(); }
+      if (a === 'stop') { stopped = true; RUN.stop(); }
       if (a === 'reset') {
         if (get() !== o.code && !sure) { b.textContent = 'Click again to erase'; sure = setTimeout(() => { sure = 0; b.textContent = resetText; }, 3000); return; }
         clearTimeout(sure); sure = 0; b.textContent = resetText;
-        set(o.code); markError(null); if (o.tests) STORE.setDraft(o.cpid, null);
+        set(o.code); markError(null); if (o.tests) STORE.setDraft(key, null);
         $('.in').value = o.sample[0].trimEnd(); out.textContent = 'Press Run to see the output.';
         if (o.tests) $('.grade').innerHTML = '';
       }

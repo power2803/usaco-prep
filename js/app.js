@@ -13,15 +13,16 @@
   /* ---------- Setup: a few questions the first time ---------- */
   const hills = '<svg class="hills" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120q180-90 420-30t460-30 320 20v220h-1200z" fill="#7fcf7a"/><path d="M0 190q300-60 620-14t580-26v150h-1200z" fill="#4cb35c"/><path d="M0 236q500-30 1200-4v68h-1200z" fill="#2c8f47"/></svg>';
   function setup() {
-    const editing = !!STORE.profile(), me = { known: [], ...STORE.profile() }, Q = PLAN.QUESTIONS;
+    const editing = !!STORE.profile(), me = { known: [], lang: LANG.id, ...STORE.profile() }, Q = PLAN.QUESTIONS;
     let at = 0;
     main.innerHTML = `<section class="setup"><div class="wrap ask"></div>
       <div class="scene" aria-hidden="true">${hills}<div class="walk"><svg viewBox="0 0 160 122">${cow('', 1)}</svg></div></div></section>`;
     const box = main.querySelector('.ask'), walk = main.querySelector('.walk');
-    const finish = () => { STORE.setProfile(me); if (location.hash === '#home' || !location.hash) route(); else location.hash = 'home'; };
+    const finish = () => { STORE.setProfile(me); LANG.sync(); if (location.hash === '#home' || !location.hash) route(); else location.hash = 'home'; };
     const go = n => { if (n >= Q.length) return finish(); at = Math.max(0, n); draw(true); };
     function draw(focus) {
-      const q = Q[at], opts = typeof q.options === 'function' ? q.options() : q.options;
+      const of = x => typeof x === 'function' ? x(me) : x;
+      const q = { ...Q[at], id: of(Q[at].id), ask: of(Q[at].ask) }, opts = typeof q.options === 'function' ? q.options() : q.options;
       walk.style.transform = `translateX(${at / (Q.length - 1) * 100}%)`;
       box.innerHTML = `${at || editing ? '' : '<p class="hello">Welcome. A few quick questions, and we\'ll make you a plan.</p>'}
         <p class="step-no">Question ${at + 1} of ${Q.length}</p><h1 tabindex="-1">${q.ask}</h1>${q.why ? `<p class="qwhy">${q.why}</p>` : ''}
@@ -76,11 +77,11 @@
           : pace.over ? `<h2>That contest is over</h2><p>You picked the ${pace.c.name}. <a href="#setup">Choose your next one.</a></p>`
           : pace.open ? `<h2>It's open now</h2><p>${pace.c.name}, ${pace.c.text}. Good luck! Check <a href="https://usaco.org">usaco.org</a> for the closing time.</p>`
           : `<p class="big"><b>${pace.days}</b> ${pace.days === 1 ? 'day' : 'days'}</p><h2>until the ${pace.c.name.replace('First', 'first').replace('Second', 'second').replace('Third', 'third')}</h2><p>${pace.c.text}</p><p>${!pace.left ? 'You have finished every step.' : pace.fit >= pace.left ? `At ${plural(pace.hours, 'hour')} a week, you should have time for all ${pace.left} steps left.` : `At ${plural(pace.hours, 'hour')} a week, you'll get through about ${pace.fit} of the ${pace.left} steps left. That's OK, because the most common topics come first.`}</p>`}</div>
-        ${me.python === 'new' ? '<p class="heads-up"><b>New to Python?</b> This site explains problem solving, not Python from zero. If loops and lists are new to you, do the first five chapters of the <a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener">official Python tutorial</a> alongside your first lessons.</p>' : ''}
+        ${me[LANG.id] === 'new' ? `<p class="heads-up"><b>New to ${LANG.now.name}?</b> This site explains problem solving, not ${LANG.now.name} from zero. ${LANG.id === 'java' ? 'If loops and arrays are new to you, work through <a href="https://dev.java/learn/getting-started/" target="_blank" rel="noopener">Getting Started</a> and <a href="https://dev.java/learn/language-basics/" target="_blank" rel="noopener">Language Basics</a> on Java\'s official site' : 'If loops and lists are new to you, do the first five chapters of the <a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener">official Python tutorial</a>'} alongside your first lessons.</p>` : ''}
         ${week.length > 1 ? `<div class="week"><h2>After that</h2><p class="soft">Together with the step above, this is about a week at your pace.</p><ol>${week.slice(1).map(s => `<li><a href="${s.href}"><span class="lvl">${s.kind}</span><b>${esc(s.title)}</b><span class="soft">${s.kind === 'Learn' ? '' : s.sub}</span><span class="soft">${mins(s.minutes)}</span></a></li>`).join('')}</ol><a class="btn plain" href="#topics">See all topics${arrow}</a></div>` : ''}
         <aside class="side">${tip ? `<div><h2>A tip for you</h2><h3>${tip[0]}</h3><p>${tip[1]}</p></div>` : ''}
           <div><h2>Last 7 days</h2><p>${recent ? `You finished ${plural(recent, 'step')}. Keep going.` : 'Nothing finished yet. One small step today is enough to start.'}</p></div>
-          <a class="btn small plain" href="#setup">Change my answers</a><p class="fine">Times are rough guesses. Being slower is completely normal.</p></aside>
+          <div><h2>Your language</h2>${LANG.toggle()}</div><a class="btn small plain" href="#setup">Change my answers</a><p class="fine">Times are rough guesses. Being slower is completely normal.</p></aside>
       </section>`;
   }
 
@@ -98,7 +99,7 @@
   function topic(t, want) {
     const at = TOPICS.indexOf(t), prev = TOPICS[at - 1], next = TOPICS[at + 1], e = t.example;
     main.innerHTML = `
-      <section class="top"><div class="wrap"><div><h1 tabindex="-1">${t.name}</h1><p>${t.blurb}</p></div>${icon(t.id)}</div></section>
+      <section class="top"><div class="wrap"><div><h1 tabindex="-1">${t.name}</h1><p>${t.blurb}</p>${LANG.toggle()}</div>${icon(t.id)}</div></section>
       <div class="jump"><div class="wrap">
         <details class="switch"><summary>Topics</summary><ol>${TOPICS.map((x, i) => { const p = PLAN.progress(x); return `<li><a href="#${x.id}"${x === t ? ' aria-current="page"' : ''}><span>${i + 1}</span>${x.name}<small>${p.done === p.all ? 'Done' : `${p.done}/${p.all}`}</small></a></li>`; }).join('')}</ol></details>
         <nav aria-label="On this page">${[['learn', 'Learn'], ['see', 'Try it'], ['worked', 'Example'], ['practice', 'Practice']].map(x => `<button type="button" data-to="${x[0]}">${x[1]}</button>`).join('')}</nav></div></div>
@@ -119,7 +120,7 @@
         </div>
         <div class="row ready"><button type="button" class="btn" id="got">${STORE.seen(t.id) ? 'Go to practice' : 'I get it, start practicing'}${arrow}</button></div>
       </div></section>
-      <section class="wrap practice" id="practice"><div class="lead"><h2>Now you try</h2><p>Every editor starts empty, like the real contest. Solve it any way you like. If your code passes the tests, your way is right. Hints are there if you get stuck.</p></div>
+      <section class="wrap practice" id="practice"><div class="lead"><h2>Now you try</h2><p>Every editor starts empty, like the real contest. Solve it any way you like. If your code passes the tests, your way is right. Hints are there if you get stuck.</p>${LANG.id === 'java' ? '<p class="fine">USACO needs one public class with <code>main</code> inside it, and uses Java 11. Newer features, like records, might work here but not there.</p>' : ''}</div>
         ${t.practice.map((p, n) => `<details class="shell" data-n="${n}" ${(want ? want === p.cpid : !n) ? 'open' : ''} id="p${p.cpid}"><summary><span class="lvl">${p.level}</span><b>${esc(p.title)}</b><span class="ear${STORE.solved(p.cpid) ? ' full' : ''}">${STORE.solved(p.cpid) ? 'Solved' : 'To do'}</span></summary><div class="core body"></div></details>`).join('')}
       </section>
       <nav class="wrap pager" aria-label="Topics">${prev ? `<a href="#${prev.id}"><span>Back</span><b>${prev.name}</b></a>` : '<a href="#topics"><span>Back</span><b>All topics</b></a>'}${next ? `<a href="#${next.id}"><span>Next</span><b>${next.name}</b></a>` : '<a href="#home"><span>Next</span><b>Your plan</b></a>'}</nav>`;
@@ -157,12 +158,12 @@
       const open = () => { if (d.open && !d.ready) { d.ready = true; problem(d, t.practice[+d.dataset.n]); } };
       d.ontoggle = open; open();
     });
-    const warm = setTimeout(PY.warm, 1500);
+    const warm = setTimeout(LANG.now.run.warm, 1500);
     cleanup.push(() => clearTimeout(warm));
   }
 
   // Before December 2020, USACO problems used files. Ours never do.
-  const oldFiles = contest => +contest.slice(0, 4) < 2020 || (contest.startsWith('2020') && !contest.includes('December')) ? ' The original reads from a file. Here you can just use input() and print().' : '';
+  const oldFiles = contest => +contest.slice(0, 4) < 2020 || (contest.startsWith('2020') && !contest.includes('December')) ? ' The original reads from a file. Here you can just use ' + LANG.now.easy + '.' : '';
 
   function problem(d, p) {
     const body = d.querySelector('.body'), [sIn, sOut] = TESTS[p.cpid][0];
@@ -211,7 +212,7 @@
     ['Make a free account', 'Sign up on <a href="https://usaco.org">usaco.org</a>. Anyone can compete, and you don\'t have to register for each Bronze contest.'],
     ['Pick your start time', 'The contest is open from Friday to Monday. Start whenever you like in that window.'],
     ['The clock starts', 'As soon as you open the problems, your timer runs without stopping. It is usually 4 hours, and 5 for the US Open. You can\'t pause it, so choose a quiet stretch of time.'],
-    ['Solve the problems', 'There are usually 3 or 4. Your program reads some input and prints an answer. Python usually gets 4 seconds for each test.'],
+    ['Solve the problems', 'There are usually 3 or 4. Your program reads some input and prints an answer. Python and Java usually get 4 seconds for each test.'],
     ['Submit and see your results', 'USACO runs your code on a set of hidden tests and shows which ones passed right away. You have to pass the first test, usually the sample, before you see the rest.'],
     ['Fix it and submit again', 'There is no penalty for trying again. But only your <b>last</b> submission counts, so don\'t replace good code with worse code.'],
     ['Get your score', 'Your score depends on how many tests you pass, so code that only works sometimes still earns points.'],
@@ -245,7 +246,7 @@
         <div><h2>When you are stuck</h2><ol><li>Solve a tiny example by hand, and watch what you do.</li><li>Check how big N is. If it is small, try everything.</li><li>Get a slow version working before a clever one.</li><li>Move to another problem and come back later.</li></ol></div>
       </section>
       <section class="band"><div class="wrap rules"><div><h2>What is not allowed</h2><p>Breaking the rules can mean a lifetime ban, so take these seriously.</p></div>
-        <ul><li><b>No AI tools,</b> such as ChatGPT or Copilot.</li><li><b>No help from other people,</b> and no talking about the problems while the contest is open.</li><li><b>No code written beforehand,</b> including templates.</li><li><b>You may look up</b> Python syntax and library functions, but nothing else.</li></ul></div></section>
+        <ul><li><b>No AI tools,</b> such as ChatGPT or Copilot.</li><li><b>No help from other people,</b> and no talking about the problems while the contest is open.</li><li><b>No code written beforehand,</b> including templates.</li><li><b>You may look up</b> your language's syntax and library functions, but nothing else.</li></ul></div></section>
       <section class="wrap dates"><h2>2026-27 contests</h2><ul>${DATES.map((d, i) => `<li class="${i === next ? 'next' : ''}"><b>${d.name}</b><span>${d.text}</span>${i === next ? '<span class="ear">Next</span>' : d.to < today ? '<span class="over">Finished</span>' : ''}</li>`).join('')}</ul>
         <p class="fine">Checked on usaco.org on December 22, 2026. Dates and rules can change, and USACO has said its promotion system will change slightly. Always check <a href="https://usaco.org">usaco.org</a> before you compete.</p></section>
       <nav class="wrap pager" aria-label="More"><a href="#why"><span>Back</span><b>Why do it</b></a><a href="#home"><span>Next</span><b>Your plan</b></a></nav>`;
@@ -292,6 +293,7 @@
     const [id, sub] = (location.hash.slice(1) || 'home').split('/'), t = TOPICS.find(x => x.id === id);
     const page = t ? () => topic(t, +sub) : { home, why, how, topics, setup }[id] || home;
     cleanup.forEach(f => f()); cleanup = [];
+    LANG.sync();
     window.ScrollTrigger?.getAll().forEach(s => s.kill());
     page();
     const name = t ? t.name : { why: 'Why do USACO?', how: 'How the contest works', topics: 'Bronze topics', setup: 'Your answers' }[id];
@@ -306,6 +308,14 @@
     if (motion && !first) gsap.fromTo(main, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .35, ease: 'power3.out', clearProps: 'all', onComplete: () => window.ScrollTrigger?.refresh() });
     first = false;
   }
+  // Switching language redraws the page in place.
+  main.addEventListener('click', e => {
+    const to = e.target.closest('[data-lang]')?.dataset.lang;
+    if (!to || to === LANG.id) return;
+    const y = scrollY; LANG.now.run.stop();
+    LANG.set(to); first = true; route(); scrollTo(0, y);
+    main.querySelector(`[data-lang=${to}]`)?.focus({ preventScroll: true });
+  });
   document.getElementById('skip').onclick = e => { e.preventDefault(); main.focus(); };
   STORE.ready.then(() => { route(); addEventListener('hashchange', route); addEventListener('progress', route); });
   document.fonts?.ready.then(() => window.ScrollTrigger?.refresh());

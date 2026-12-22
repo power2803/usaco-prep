@@ -1,5 +1,5 @@
 // The interactive picture on each topic page. Every visual has:
-//   code    lines of Python shown beside it
+//   code    lines of Python shown beside it (java-topics.js has the Java)
 //   fields  boxes where you can type your own numbers
 //   build   turns those values into a list of frames
 //   setup   draws the stage once
@@ -135,7 +135,7 @@ window.VISUALS = (() => {
     },
     setup(el, f) {
       el.innerHTML = `<div class="tokens">${f.names.map(n => `<span>${esc(n)}</span>`).join('')}</div>
-        <div class="stores"><div><h4>seen <small>set</small></h4><ul class="bag"></ul></div><div><h4>count <small>dictionary</small></h4><ul class="book"></ul></div></div>`;
+        <div class="stores"><div><h4>seen <small>set</small></h4><ul class="bag"></ul></div><div><h4>count <small>${LANG.id === 'java' ? 'map' : 'dictionary'}</small></h4><ul class="book"></ul></div></div>`;
     },
     draw(el, f) {
       $$(el, '.tokens span').forEach((t, i) => { t.className = i === f.at ? 'on' : i < f.at ? 'past' : ''; });
@@ -250,7 +250,7 @@ window.VISUALS = (() => {
 
   // Puts a visual on the page, with the same controls every time.
   function mount(host, id) {
-    const v = V[id], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const v = LANG.visual(V[id], id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let frames = [], i = 0, timer = null, shown = '';
     host.innerHTML = `
       <div class="shell"><div class="core viz">
@@ -294,7 +294,7 @@ window.VISUALS = (() => {
       timer = setInterval(() => { if (!host.isConnected) return clearInterval(timer); go(i + 1); }, calm ? 2200 : 1500);
       go(i + 1);
     };
-    const api = { index: () => i, first: () => frames[0], last: () => frames[frames.length - 1], show, go, note: t => { $('.say').textContent = t; }, rebuild: () => { pause(); frames = v.build({}); go(frames.length - 1); } };
+    const api = { index: () => i, first: () => frames[0], last: () => frames[frames.length - 1], show: f => show(v.frame ? v.frame(f) : f), go, note: t => { $('.say').textContent = t; }, rebuild: () => { pause(); frames = v.build({}); go(frames.length - 1); } };
     const values = () => form ? Object.fromEntries(new FormData(form)) : {};
     const load = () => {
       pause();

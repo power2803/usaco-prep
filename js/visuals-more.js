@@ -32,7 +32,7 @@
     fields: [{ id: 'n', label: 'Try your own N (up to 1,000,000)', value: '5000' }],
     build({ n }) {
       const [own] = nums(n.replace(/,/g, ''), 1, 1000000, 1, 1, 'N');
-      const PER = 2e7; // our rough guess at simple Python steps in one second
+      const PER = LANG.id === 'java' ? 2e8 : 2e7; // our rough guess at simple steps in one second
       const time = s => { const t = s / PER; return t < .1 ? 'instant' : t < 1 ? 'under a second' : t < 90 ? `about ${Math.round(t)} s` : t < 5400 ? `about ${Math.round(t / 60)} min` : `about ${Math.round(t / 3600)} hours`; };
       const frame = N => {
         const rows = [['One loop', N], ['Sorting', Math.round(N * Math.max(1, Math.log2(N)))], ['Loop in a loop', N * N]].map(([name, s]) => ({ name, s, time: time(s), ok: s / PER <= 4 }));
