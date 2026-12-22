@@ -54,6 +54,12 @@ button, input, textarea { font: inherit; color: inherit; }
 .btn.small { min-height: 44px; padding: 6px 18px; font-size: 15.500px; }
 .btn:disabled { opacity: .4; cursor: default; pointer-events: none; }
 
+/* Python or Java */
+.lang { display: inline-flex; justify-self: start; padding: 4px; gap: 4px; border-radius: 99px; background: #fff; box-shadow: inset 0 0 0 2px var(--ink); }
+.lang button { min-height: 44px; min-width: 92px; padding: 6px 18px; border: 0; border-radius: 99px; background: none; font: 700 15.500px/1.2 var(--head); cursor: pointer; transition: background-color .25s var(--ease), color .25s var(--ease); }
+.lang button:hover { background: var(--pale); }
+.lang button[aria-pressed=true] { background: var(--ink); color: #fff; cursor: default; }
+
 /* Yellow ear tag, used for every bit of progress */
 .ear { flex: none; display: inline-block; background: var(--tag); color: var(--ink); font: 700 15px/1 var(--head); padding: 10px 12px 9px; clip-path: polygon(16% 0, 84% 0, 100% 34%, 100% 100%, 0 100%, 0 34%); min-width: 52px; text-align: center; }
 .ear.full { background: var(--good); color: #fff; }
@@ -355,6 +361,9 @@ main > section, .practice details { scroll-margin-top: 60px; }
 .CodeMirror .cm-def { color: #c7e9ff; }
 .cm-here { background: #2a5844; box-shadow: inset 4px 0 var(--tag); }
 .cm-bad { background: #6d211d; }
+.CodeMirror .cm-type { color: #9bd8ff; }
+.ide .CodeMirror-code:focus-visible { outline: none; }
+.ide .CodeMirror-focused { outline: 3px solid var(--tag); outline-offset: 2px; }
 .practice { display: grid; gap: 16px; }
 .practice > .lead { margin-bottom: 12px; }
 .practice summary { display: flex; align-items: center; gap: 16px; padding: 12px 16px; cursor: pointer; list-style: none; border-radius: 18px; }

@@ -1,6 +1,6 @@
 # USACO Prep
 
-A simple, unofficial study site for USACO Bronze. It teaches one idea at a time, with a picture you can play with and Python you can run in the browser.
+A simple, unofficial study site for USACO Bronze. It teaches one idea at a time, with a picture you can play with and Python or Java you can run in the browser.
 
 **[Try it](https://power2803.github.io/usaco-prep/)** (online, your progress is saved in your browser)
 
@@ -10,7 +10,7 @@ A simple, unofficial study site for USACO Bronze. It teaches one idea at a time,
 
 - **Makes you a plan.** It asks seven quick questions, then shows one thing to do next and counts down to your contest.
 - **Teaches 12 Bronze topics.** Each has a plain explanation, an interactive visual, and a real USACO problem with every line of the solution explained.
-- **Lets you practice.** There are 35 practice problems with hints, solutions and a Python editor. Every editor starts empty, so you choose how to solve it.
+- **Lets you practice.** There are 35 practice problems with hints, solutions and a code editor, for Python or Java. Every editor starts empty, so you choose how to solve it.
 - **Explains the contest.** Timers, partial credit, promotion, and what isn't allowed.
 
 ## Run it on your computer
@@ -25,7 +25,7 @@ Your progress is saved in `my-progress.json` on your own computer. Empty that fi
 
 ## How it's built
 
-Plain HTML, CSS and JavaScript, with no build step. Python runs in the browser with [Pyodide](https://pyodide.org), the editor is [CodeMirror](https://codemirror.net/5/), and the animations use [GSAP](https://gsap.com). I came up with the idea and built it with Claude.
+Plain HTML, CSS and JavaScript, with no build step. Python runs in the browser with [Pyodide](https://pyodide.org), Java runs with [TeaVM](https://teavm.org) (see `java/README.md`), the editor is [CodeMirror](https://codemirror.net/5/), and the animations use [GSAP](https://gsap.com). I came up with the idea and built it with Claude.
 
 | File | What's in it |
 |---|---|
