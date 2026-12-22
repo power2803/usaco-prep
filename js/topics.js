@@ -52,27 +52,10 @@ window.TOPICS = [
       ask: 'Three buckets hold milk. Pour bucket 1 into 2, then 2 into 3, then 3 into 1, and keep going around for 100 pours in total. Each pour stops when the first bucket is empty or the second one is full. How much milk is in each bucket at the end?',
       input: 'Three lines. Each has a bucket\'s capacity, then how much milk it starts with.',
       output: 'Three lines: the final amount in buckets 1, 2 and 3.',
-      starter: `cap = []
-milk = []
-for _ in range(3):
-    c, m = map(int, input().split())
-    cap.append(c)
-    milk.append(m)
-
-for i in range(100):
-    a = i % 3          # pour from this bucket (0, 1, 2, 0, 1, ...)
-    b = (i + 1) % 3    # into this bucket
-    # TODO: how much can move from a to b?
-    amount = 0
-    # TODO: take it out of a and add it to b
-
-for m in milk:
-    print(m)
-`,
       hints: [
-        'The state is just the list <code>milk</code>. Each pour changes two of its numbers.',
-        'Two things can stop a pour. Bucket <code>a</code> only has <code>milk[a]</code> to give, and bucket <code>b</code> only has <code>cap[b] - milk[b]</code> space left.',
-        'The amount that moves is the smaller of those two: <code>min(milk[a], cap[b] - milk[b])</code>. Subtract it from <code>a</code> and add it to <code>b</code>.'
+        'All you need to remember is how much milk is in each bucket. Each pour changes two of those numbers.',
+        'Two things can stop a pour: the first bucket runs out, or the second one gets full.',
+        'So the amount that moves is the smaller of two numbers: the milk in the first bucket, and the space left in the second. There are 100 pours, and the buckets go 1, 2, 3, 1, 2, 3, and so on.'
       ],
       solution: `cap = []
 milk = []
@@ -97,14 +80,6 @@ for m in milk:
       ask: 'A road is exactly 100 miles long and split into pieces, each with its own speed limit. Bessie\'s drive is also split into pieces, each at one speed. The two sets of pieces don\'t line up. What is the most she ever went over the limit? Print 0 if she never did.',
       input: 'The first line has N and M. The next N lines describe the road: length, then speed limit. The next M lines describe the drive: length, then speed.',
       output: 'The largest amount over the limit, or 0.',
-      starter: `n, m = map(int, input().split())
-road = [tuple(map(int, input().split())) for _ in range(n)]
-drive = [tuple(map(int, input().split())) for _ in range(m)]
-
-# road is a list of (length, limit)
-# drive is a list of (length, speed)
-
-`,
       hints: [
         'Matching up pieces of different lengths is messy. The road is only 100 miles, so could you look at every mile on its own?',
         'Make a list <code>limit</code> with 100 entries, one per mile. A piece of length 40 at 75 adds the number 75 forty times.',
@@ -133,10 +108,6 @@ print(worst)
       ask: 'Farmer John walks around a grid, mowing each cell he steps on, one step per unit of time. Cut grass grows back after x units of time. He says he never stepped on a cell that was still cut. What is the largest x that makes this true? Print -1 if he never visits a cell twice.',
       input: 'The first line is N. Each of the next N lines has a direction (N, E, S or W) and a number of steps.',
       output: 'The largest possible x, or -1.',
-      starter: `# Blank editor, just like the real contest.
-# Start by reading the input.
-
-`,
       hints: [
         'Walk one step at a time, not one instruction at a time. "W 10" is ten separate steps.',
         'Whenever he comes back to a cell, the time since his last visit there puts a limit on x. You need the smallest of those gaps.',
@@ -208,25 +179,10 @@ print(best)
       ask: 'Cows are ranked in several practice sessions. A pair of cows is consistent if one of them beat the other in every single session. How many consistent pairs are there?',
       input: 'The first line has K (sessions) and N (cows). Each of the next K lines lists the cows from best to worst.',
       output: 'The number of consistent pairs.',
-      starter: `k, n = map(int, input().split())
-sessions = [list(map(int, input().split())) for _ in range(k)]
-
-count = 0
-for a in range(1, n + 1):
-    for b in range(a + 1, n + 1):
-        wins = 0    # how many sessions cow a beat cow b
-        for s in sessions:
-            # TODO: s.index(a) is cow a's place in this session.
-            # If a came before b, add 1 to wins.
-            pass
-        # TODO: when is this pair consistent?
-
-print(count)
-`,
       hints: [
-        'The two loops already give you every pair. You only need to judge one pair at a time.',
-        'Cow <code>a</code> beat cow <code>b</code> if it appears earlier: <code>s.index(a) &lt; s.index(b)</code>.',
-        'The pair is consistent if <code>a</code> won every session (<code>wins == k</code>) or lost every session (<code>wins == 0</code>).'
+        'There are at most 20 cows, so you can check every pair. How would you judge just one pair?',
+        'In one session, the cow who appears earlier in the list did better. Do that for every session.',
+        'The pair is consistent if the same cow did better every time. So count how often the first cow of the pair won: it has to be every session, or none.'
       ],
       solution: `k, n = map(int, input().split())
 sessions = [list(map(int, input().split())) for _ in range(k)]
@@ -249,10 +205,6 @@ print(count)
       ask: 'There are N fence posts on a grid. Pick three of them to make a triangle with one side flat (parallel to the x-axis) and one side straight up (parallel to the y-axis). What is twice the largest area you can make?',
       input: 'The first line is N. Each of the next N lines has the x and y of a post.',
       output: 'Two times the largest area. It is always a whole number.',
-      starter: `n = int(input())
-posts = [tuple(map(int, input().split())) for _ in range(n)]
-
-`,
       hints: [
         'N is at most 100, so three loops give a million combinations. That is fine.',
         'Think about the post at the square corner. One other post shares its y, and the other shares its x.',
@@ -276,10 +228,6 @@ print(best)
       ask: 'Eight cows, Bessie, Buttercup, Belinda, Beatrice, Bella, Blue, Betsy and Sue, must stand in a line. Some pairs have to stand next to each other. Of all the orders that work, print the one that comes first alphabetically.',
       input: 'The first line is N. Each of the next N lines looks like "Bella must be milked beside Sue".',
       output: 'Eight lines: the cows in order.',
-      starter: `# Blank editor, just like the real contest.
-# There are 8 cows. How many ways can they line up?
-
-`,
       hints: [
         'Eight cows can line up in 8 × 7 × 6 × 5 × 4 × 3 × 2 × 1 = 40,320 ways. That is small enough to try them all.',
         '<code>from itertools import permutations</code> gives you every order. The two names in each rule are the first and last words of the line.',
@@ -353,24 +301,10 @@ for order in permutations(cows):
       ask: 'The cows were lined up from shortest to tallest. Then one cow, Bessie, stepped out and squeezed in somewhere else. Farmer John fixes the line by swapping pairs of cows. What is the fewest swaps he needs?',
       input: 'The first line is N. Each of the next N lines has one cow\'s height, in the current order.',
       output: 'The fewest swaps.',
-      starter: `n = int(input())
-cows = [int(input()) for _ in range(n)]
-
-correct = sorted(cows)
-
-wrong = 0    # how many positions have the wrong height
-for i in range(n):
-    # TODO: compare cows[i] with correct[i]
-    pass
-
-# TODO: turn the number of wrong positions into a number of swaps.
-# Careful: what if nothing is wrong?
-print(wrong)
-`,
       hints: [
         'Compare the line you have with the sorted line. Which positions are different?',
         'Try it by hand with heights 2 4 7 7 9 3. The sorted line is 2 3 4 7 7 9. Count the wrong positions, then count the swaps you need.',
-        'Each swap fixes one cow, and the last swap fixes two. So it is <code>wrong - 1</code>, or 0 if nothing was wrong.'
+        'Each swap fixes one cow, and the last swap fixes two. So it is one less than the number of wrong positions, or 0 if nothing was wrong.'
       ],
       solution: `n = int(input())
 cows = [int(input()) for _ in range(n)]
@@ -390,16 +324,10 @@ print(max(0, wrong - 1))
       ask: 'Cows arrive at a gate, and each one has to answer questions before going in. Only one cow can be questioned at a time, so others may have to wait. When does the last cow finish?',
       input: 'The first line is N. Each of the next N lines has a cow\'s arrival time and how long her questions take.',
       output: 'The earliest time when every cow is done.',
-      starter: `n = int(input())
-cows = [tuple(map(int, input().split())) for _ in range(n)]
-
-# cows is a list of (arrival, duration)
-
-`,
       hints: [
         'The cows aren\'t listed in the order they arrive. What should you do first?',
         'Keep one number: the time when the gate is next free. Handle the cows in order of arrival.',
-        'A cow starts at the later of two times: when she arrives, or when the gate is free. So <code>time = max(time, arrival) + duration</code>.'
+        'A cow starts at the later of two times: when she arrives, or when the gate is free. Add her questioning time, and that is when the gate is free again.'
       ],
       solution: `n = int(input())
 cows = [tuple(map(int, input().split())) for _ in range(n)]
@@ -417,10 +345,6 @@ print(time)
       ask: 'Hay bales sit on a number line. Launch a cow at one bale and it explodes, setting off every bale within distance 1. Those explode with radius 2, the next ones with radius 3, and so on. If you choose the best first bale, how many can explode in total?',
       input: 'The first line is N. Each of the next N lines has the position of one bale.',
       output: 'The most bales that can explode.',
-      starter: `# Blank editor, just like the real contest.
-# N is at most 100, so you can try every bale as the first one.
-
-`,
       hints: [
         'Try each bale as the first one. Now you only have to work out how far one chain reaction goes.',
         'Sort the bales. The blast spreads left and right separately, and on each side only the furthest exploded bale matters.',
@@ -489,22 +413,10 @@ print(best)
       ask: 'A road has N mailboxes, each with a color (a letter). Farmer John looks at K mailboxes in a row and wants to know exactly where he is. What is the smallest K that always works, wherever he looks?',
       input: 'The first line is N. The second line is a string of N letters.',
       output: 'The smallest K where every group of K in a row is different from all the others.',
-      starter: `n = int(input())
-s = input()
-
-for k in range(1, n + 1):
-    seen = set()
-    for i in range(n - k + 1):
-        piece = s[i:i + k]
-        # TODO: put this piece in the set
-
-    # There are n - k + 1 pieces of length k.
-    # TODO: if they were all different, print k and stop.
-`,
       hints: [
         'Try K = 1, then 2, then 3, and stop at the first one that works.',
         'A set ignores duplicates. So what does it tell you if the set has fewer items than you added?',
-        'You added <code>n - k + 1</code> pieces. If <code>len(seen) == n - k + 1</code>, they were all different. Print <code>k</code> and <code>break</code>.'
+        'A row of N letters has N - K + 1 pieces of length K. If the set ends up with that many items, every piece was different, so this K works.'
       ],
       solution: `n = int(input())
 s = input()
@@ -523,13 +435,6 @@ for k in range(1, n + 1):
       ask: 'Seven cows, Bessie, Elsie, Daisy, Gertie, Annabelle, Maggie and Henrietta, give milk, and a log records each milking. Which cow gave the second-smallest total? If several cows share that total, or no cow has it, print Tie.',
       input: 'The first line is N. Each of the next N lines has a cow\'s name and an amount of milk. A cow who is never listed gave 0.',
       output: 'The cow\'s name, or Tie.',
-      starter: `n = int(input())
-log = [input().split() for _ in range(n)]
-
-# log is a list like [['Bessie', '5'], ['Elsie', '3']]
-# The amounts are still text, so use int() on them.
-
-`,
       hints: [
         'Start with a dictionary that has all seven cows at 0, so cows who never appear are still counted.',
         'After adding up the totals, "second-smallest" means the smallest total that is <i>bigger than</i> the minimum. A set of the totals removes the repeats.',
@@ -560,10 +465,6 @@ else:
       ask: 'Bessie thinks of an animal. Elsie asks about one characteristic at a time, always one that some animal still in the running has, until only one animal is left. What is the most "yes" answers she could hear before she knows the animal?',
       input: 'The first line is N. Each of the next N lines has an animal\'s name, a number K, then its K characteristics.',
       output: 'The most "yes" answers possible.',
-      starter: `# Blank editor, just like the real contest.
-# Try the sample by hand before you write any code.
-
-`,
       hints: [
         'The game goes on while at least two animals are still possible. What must be true of every "yes" answer up to then?',
         'If two animals are both still possible, they share every characteristic that got a "yes". So look at what each pair has in common.',
@@ -627,22 +528,10 @@ print(best + 1)
       ask: 'Cows numbered 1 to N stand in a line. In one step, only the cow at the front can move, and she can go back as many places as you like. What is the fewest steps to get them in order?',
       input: 'The first line is N. The second line has the cows in their current order, front first.',
       output: 'The fewest steps.',
-      starter: `n = int(input())
-p = list(map(int, input().split()))
-
-# Some cows at the back may already be in increasing order.
-# They never have to move.
-i = n - 1
-# TODO: while the cow before position i is smaller than the cow at i,
-#       move i back by one
-
-# Everyone before position i has to move once.
-print(i)
-`,
       hints: [
         'A cow in the middle can\'t move until every cow in front of her has moved. So who can stay where they are?',
         'The cows who never move must already be in order at the back. Find the longest increasing run at the end of the line.',
-        '<code>while i &gt; 0 and p[i - 1] &lt; p[i]: i -= 1</code>. Now <code>i</code> is the number of cows in front of that run, and each one moves exactly once.'
+        'Start at the last cow and walk toward the front while each cow is smaller than the one behind her. Everyone in front of the place where you stop has to move exactly once.'
       ],
       solution: `n = int(input())
 p = list(map(int, input().split()))
@@ -659,10 +548,6 @@ print(i)
       ask: 'Plant one of 4 grass types in each of N pastures. Each cow has two favorite pastures, and those two must get different types. No pasture is a favorite of more than 3 cows. Print the smallest possible answer, reading the types as one long number.',
       input: 'The first line has N and M. Each of the next M lines has the two favorite pastures of one cow.',
       output: 'N digits in a row, each from 1 to 4.',
-      starter: `n, m = map(int, input().split())
-pairs = [tuple(map(int, input().split())) for _ in range(m)]
-
-`,
       hints: [
         'To make the whole number as small as possible, the first digit matters most. Decide the pastures in order, starting from 1.',
         'For each pasture, look at the pastures it is paired with that already have a type. You can\'t use any of those types.',
@@ -692,10 +577,6 @@ print(''.join(str(grass[i]) for i in range(1, n + 1)))
       ask: 'Put every cow into a group, and line the groups up so that the sum of the IDs is even in the first group, odd in the second, even in the third, and so on. What is the most groups you can make?',
       input: 'The first line is N. The second line has the N breed IDs.',
       output: 'The most groups possible.',
-      starter: `# Blank editor, just like the real contest.
-# Do the exact ID numbers matter, or only part of them?
-
-`,
       hints: [
         'Only odd or even matters. Count how many of each you have. Then the whole problem is two numbers.',
         'The smallest even group is one even cow, or two odd cows. The smallest odd group is one odd cow. So two odds can stand in for one even.',
@@ -766,18 +647,6 @@ print(even + odd)
       ask: 'Farmer John has two rectangular pastures. He wants to replace them with one square pasture that covers both. What is the smallest area the square can have?',
       input: 'Two lines, each with x1 y1 x2 y2: the lower-left and upper-right corners of a pasture.',
       output: 'The area of the smallest square.',
-      starter: `ax1, ay1, ax2, ay2 = map(int, input().split())
-bx1, by1, bx2, by2 = map(int, input().split())
-
-left = min(ax1, bx1)
-right = max(ax2, bx2)
-# TODO: find the bottom and the top in the same way
-
-# TODO: how long must each side of the square be?
-side = 0
-
-print(side * side)
-`,
       hints: [
         'Draw both rectangles, then draw one box around them. How wide is the box, and how tall?',
         'The box runs from the smallest left to the largest right, and from the smallest bottom to the largest top.',
@@ -801,10 +670,6 @@ print(side * side)
       ask: 'A lawnmower billboard stands behind a cow feed billboard, which may hide some of it. Bessie wants to cover whatever still shows, using one rectangular tarp. What is the smallest area the tarp can have?',
       input: 'Two lines, each with x1 y1 x2 y2. The first is the lawnmower billboard and the second is the cow feed billboard in front.',
       output: 'The smallest tarp area.',
-      starter: `ax1, ay1, ax2, ay2 = map(int, input().split())    # lawnmower (behind)
-bx1, by1, bx2, by2 = map(int, input().split())    # cow feed (in front)
-
-`,
       hints: [
         'The tarp is one rectangle. If the feed billboard only hides a corner, or a strip across the middle, does that make the tarp any smaller?',
         'It only helps if a whole side of the lawnmower billboard is hidden. That means at least two of its corners are covered.',
@@ -835,10 +700,6 @@ else:
       ask: 'Cows stand at odd coordinates. Build one straight fence up and down and one across, both at even coordinates, to split the field into four parts. Place them so the fullest part has as few cows as possible. How many cows are in that part?',
       input: 'The first line has N and B, where B is the largest coordinate. Each of the next N lines has the x and y of a cow.',
       output: 'The smallest possible number of cows in the fullest part.',
-      starter: `# Blank editor, just like the real contest.
-# B can be 1,000,000. Do you really need to try every fence position?
-
-`,
       hints: [
         'Trying every even number up to a million is too slow. When you slide a fence, when does anything actually change?',
         'The counts only change when a fence passes a cow. So it is enough to try placing a fence just after each cow: <code>x + 1</code> and <code>y + 1</code>.',

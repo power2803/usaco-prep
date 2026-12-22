@@ -44,20 +44,10 @@ window.TOPICS.push(
       ask: 'You get a small picture made of X and . characters. Make it K times bigger: every character becomes a K by K block of the same character.',
       input: 'The first line has M (rows), N (columns) and K. The next M lines are the rows of the picture.',
       output: 'The bigger picture, with K × M rows and K × N columns.',
-      starter: `m, n, k = map(int, input().split())
-
-for _ in range(m):
-    row = input()
-    wide = ''
-    for ch in row:
-        # TODO: add ch to wide, k times
-        pass
-    # TODO: print wide k times
-`,
       hints: [
         'Do it in two parts. First make one row wider, then print that row more than once.',
         'You can multiply text by a number: <code>\'X\' * 3</code> is <code>\'XXX\'</code>.',
-        'Use <code>wide += ch * k</code> inside the loop. After it, print <code>wide</code> with <code>for _ in range(k)</code>.'
+        'To make a row wider, repeat each letter K times. To make the picture taller, print that wide row K times.'
       ],
       solution: `m, n, k = map(int, input().split())
 
@@ -75,12 +65,6 @@ for _ in range(m):
       ask: 'There are N boards with a word on each side. You will see one side of each board, but you don\'t know which. You spell the words you see with letter blocks. How many blocks of each letter do you need, so that you can always spell every word, whichever sides are showing?',
       input: 'The first line is N. Each of the next N lines has the two words on one board.',
       output: '26 lines: the number of blocks needed for a, then b, and so on up to z.',
-      starter: `n = int(input())
-boards = [input().split() for _ in range(n)]
-
-# boards is a list like [['fox', 'box'], ['dog', 'cat']]
-
-`,
       hints: [
         'Think about one letter at a time. How many a blocks could one board need, at worst?',
         'For one board, it is the larger of the two counts. <code>word.count(\'a\')</code> tells you how many a\'s are in a word.',
@@ -101,10 +85,6 @@ for letter in 'abcdefghijklmnopqrstuvwxyz':
       ask: 'You have the genomes of N spotty cows and N plain cows. Each is a string of M letters. A position explains spottiness if looking at just that one letter always tells you whether a cow is spotty. How many positions do?',
       input: 'The first line has N and M. The next N lines are the spotty cows, and the N lines after that are the plain cows.',
       output: 'The number of positions that explain spottiness.',
-      starter: `# Blank editor, just like the real contest.
-# Try the example by hand first. Look down one column at a time.
-
-`,
       hints: [
         'Store the spotty cows in one list and the plain cows in another. Then look at one position across all the cows.',
         'When does a position fail? When the same letter appears there in a spotty cow and in a plain cow.',
@@ -174,30 +154,10 @@ print(count)
       ask: 'Bessie eats one bale of hay every evening, if there is one. Hay arrives on certain mornings. How many bales does she eat in the first T days? T can be 100,000,000,000,000, so you can\'t go day by day.',
       input: 'The first line has N and T. Each of the next N lines has a day and the number of bales that arrive that morning, in order of day.',
       output: 'The number of bales she eats.',
-      starter: `n, t = map(int, input().split())
-days = []
-bales = []
-for _ in range(n):
-    d, b = map(int, input().split())
-    days.append(d)
-    bales.append(b)
-days.append(t + 1)    # so the last delivery has a "next day" too
-
-hay = 0
-eaten = 0
-for i in range(n):
-    hay += bales[i]
-    gap = days[i + 1] - days[i]    # evenings before the next delivery
-    # TODO: how many bales does she eat in this gap?
-    eat = 0
-    hay -= eat
-    eaten += eat
-print(eaten)
-`,
       hints: [
         'Nothing interesting happens between deliveries. So jump from one delivery to the next, instead of one day at a time.',
         'In a gap of 5 evenings, she can eat at most 5 bales. What if there are only 3?',
-        'She eats the smaller of the two: <code>eat = min(hay, gap)</code>.'
+        'She eats the smaller of the two: the hay she has, or the evenings in the gap. Whatever is left over carries on to the next gap.'
       ],
       solution: `n, t = map(int, input().split())
 days = []
@@ -224,13 +184,6 @@ print(eaten)
       ask: 'You have a list of numbers. In one move, you can replace two numbers that are next to each other with their sum. What is the fewest moves that makes every number in the list equal?',
       input: 'The first line is T, the number of separate cases. Each case has two lines: N, then the N numbers. N can be up to 100,000, and the numbers in one case add up to at most 1,000,000.',
       output: 'One line for each case: the fewest moves.',
-      starter: `t = int(input())
-for _ in range(t):
-    n = int(input())
-    a = list(map(int, input().split()))
-    # Solve this case here, then print its answer.
-
-`,
       hints: [
         'The total never changes. If you end with g equal numbers, each one is total ÷ g, so the total must divide evenly by g.',
         'Ending with g numbers takes <code>n - g</code> moves. So you want the most groups that works. Try g = n first, then go down.',
@@ -262,11 +215,6 @@ for _ in range(t):
       ask: 'Cows of two breeds, G and H, stand in a line. Take a photo of every stretch of 3 or more neighboring cows. A photo is lonely if it has exactly one G or exactly one H. How many lonely photos are there?',
       input: 'The first line is N, up to 500,000. The second line is a string of N letters, each G or H.',
       output: 'The number of lonely photos.',
-      starter: `# Blank editor, just like the real contest.
-# A slow version that checks every photo still earns points on the
-# small tests. Try that first, then look for a faster idea.
-
-`,
       hints: [
         'Don\'t go through the photos. Go through the cows, and ask: in how many photos is this cow the lonely one?',
         'If she is a G, the photo can only stretch over H\'s around her. Count how many H\'s are directly to her left, and directly to her right.',
@@ -341,27 +289,10 @@ print(count)
       ask: 'Bessie has four blocks with a letter on each of their six sides. She lines blocks up so the letters on top spell a word. Each block can be used once per word. For each word on her list, can she spell it?',
       input: 'The first line is N, the number of words. The next four lines are the six letters on each block. The next N lines are the words, each 1 to 4 letters long.',
       output: 'YES or NO for each word.',
-      starter: `n = int(input())
-blocks = [input() for _ in range(4)]
-
-def spell(word, i, used):
-    # Can we spell word from position i, with the blocks not in used?
-    if i == len(word):
-        return True    # every letter is done
-    for b in range(4):
-        # TODO: if block b isn't in used and it has the letter word[i],
-        #       try the rest of the word with spell(word, i + 1, used + [b]).
-        #       If that works, return True.
-        pass
-    return False
-
-for _ in range(n):
-    print('YES' if spell(input(), 0, []) else 'NO')
-`,
       hints: [
-        'Each call only has to choose a block for one letter. The next call takes care of the next letter.',
-        'You need two checks: <code>b not in used</code> and <code>word[i] in blocks[b]</code>.',
-        'If both are true, then <code>if spell(word, i + 1, used + [b]): return True</code>. Don\'t return False inside the loop, because a later block might still work.'
+        'Choose a block for the first letter. Now you have the same problem again, with one letter less and one block less.',
+        'A block can be used for a letter if it isn\'t used yet and it has that letter on one of its sides.',
+        'If a choice leads to a dead end, go back and try the next block. Only say NO after every block has failed. There are just 4 blocks, so trying every order of them works too.'
       ],
       solution: `n = int(input())
 blocks = [input() for _ in range(4)]
@@ -384,10 +315,6 @@ for _ in range(n):
       ask: 'Two barns each have a tank with 1,000 units of milk and 10 buckets. On Tuesday, Farmer John fills a bucket at barn 1, carries it to barn 2, empties it into the tank there and leaves the bucket. On Wednesday he does the same from barn 2 to barn 1. Thursday goes like Tuesday, and Friday like Wednesday. How many different amounts could be in barn 1\'s tank at the end?',
       input: 'Two lines with 10 numbers each: the bucket sizes at barn 1, then at barn 2.',
       output: 'The number of different amounts.',
-      starter: `# Blank editor, just like the real contest.
-# There are 4 trips, with about 10 choices for each one.
-
-`,
       hints: [
         'Four trips with about 10 choices each is around 12,000 combinations. Try them all.',
         'Write a function that takes the day, the buckets at each barn and the milk in barn 1. Choose a bucket, move it, then call the function for the next day.',
@@ -465,14 +392,6 @@ print(len(results))
       ask: 'You need to get from position a to position b on a straight road. A teleporter joins positions x and y, and it works both ways for free. What is the shortest distance you have to drive?',
       input: 'One line with a, b, x and y.',
       output: 'The shortest driving distance.',
-      starter: `a, b, x, y = map(int, input().split())
-
-drive = abs(a - b)    # case 1: don't use the teleporter
-# TODO: case 2: drive to x, teleport to y, then drive to b
-# TODO: case 3: drive to y, teleport to x, then drive to b
-
-print(drive)    # TODO: print the smallest of the three
-`,
       hints: [
         'There are only three routes: no teleporter, going in at x, or going in at y.',
         'Going in at x costs <code>abs(a - x)</code>. You come out at y, so the rest costs <code>abs(y - b)</code>.',
@@ -492,16 +411,10 @@ print(min(drive, use_x, use_y))
       ask: 'Three cows stand at different places on a number line. In one move, you take the cow at either end and put her in an empty spot where she is no longer at an end. You stop when they are in three spots in a row, like 6, 7, 8. What are the fewest and the most moves you could make?',
       input: 'One line with the three positions, in any order. They can be as large as 1,000,000,000.',
       output: 'Two lines: the fewest moves, then the most moves.',
-      starter: `a, b, c = sorted(map(int, input().split()))
-
-left = b - a     # gap between the first two cows
-right = c - b    # gap between the last two cows
-
-`,
       hints: [
         'Only the two gaps matter. For the fewest moves, try small gaps by hand: 1 and 1, then 1 and 5, then 2 and 5, then 4 and 5.',
         'Both gaps 1: they are done, so 0 moves. A gap of exactly 2 has one empty spot in the middle, and the far cow can jump right into it: 1 move. Anything else takes 2.',
-        'For the most moves, work inside the larger gap and shrink it by 1 each time. That gives <code>max(left, right) - 1</code>.'
+        'For the most moves, work inside the larger gap and shrink it by 1 each time. That gives one less than the larger gap.'
       ],
       solution: `a, b, c = sorted(map(int, input().split()))
 
@@ -523,10 +436,6 @@ print(max(left, right) - 1)
       ask: 'A row of N stalls has some cows in it. Add two more cows to empty stalls, so that the smallest distance between any two cows is as large as possible. What is that distance?',
       input: 'The first line is N, up to 100,000. The second line is a string of 0s (empty) and 1s (taken).',
       output: 'The largest possible smallest distance.',
-      starter: `# Blank editor, just like the real contest.
-# Where could the two new cows go? List the cases before you code.
-
-`,
       hints: [
         'Look at the empty stretches. A stretch between two cows is different from one that reaches the end of the row. And what if there are no cows at all?',
         'There are two main cases: the new cows go in two different stretches, or both go in the same one. For each stretch, work out the best distance with one new cow, and with two.',
@@ -606,25 +515,10 @@ else:
       ask: 'N cows stand in a line and do a shuffle: the cow in position i moves to position a[i]. They do the same shuffle three times. You know the order at the end. What was the order at the start?',
       input: 'The first line is N. The second line has a[1] to a[N]. The third line has the cow IDs after three shuffles.',
       output: 'N lines: the cow IDs in their starting order.',
-      starter: `n = int(input())
-a = [int(x) - 1 for x in input().split()]    # minus 1, to count from 0
-cows = input().split()
-
-for _ in range(3):
-    # Undo one shuffle. The cow who was at i is now at a[i].
-    before = [None] * n
-    for i in range(n):
-        # TODO: who was at position i before this shuffle?
-        pass
-    cows = before
-
-for cow in cows:
-    print(cow)
-`,
       hints: [
         'Think of each position as a dot, with an arrow from i to a[i]. The cows followed the arrows, and you need to go back.',
         'Undo one shuffle at a time. If the cow at position i moved to a[i], where do you look to find her now?',
-        'She is at <code>cows[a[i]]</code>. So <code>before[i] = cows[a[i]]</code>.'
+        'Position i sent its cow to position a[i]. So the cow who was at i before the shuffle is the one standing at a[i] now. Do that for every position, three times.'
       ],
       solution: `n = int(input())
 a = [int(x) - 1 for x in input().split()]
@@ -645,12 +539,6 @@ for cow in cows:
       ask: 'Cows stand along a line. When a cow gets a ball, she passes it to the cow nearest to her. If two are equally near, she picks the one on the left. This goes on forever. What is the fewest balls you must hand out so that every cow holds a ball at some point?',
       input: 'The first line is N. The second line has the cows\' positions, in any order.',
       output: 'The fewest balls.',
-      starter: `n = int(input())
-x = sorted(map(int, input().split()))
-
-# After sorting, a cow's nearest neighbor is right next to her in the list.
-
-`,
       hints: [
         'Draw an arrow from each cow to the one she passes to. If nobody\'s arrow points at a cow, how can she ever get a ball?',
         'Every cow with no arrow coming in needs her own ball. Then find any group that would still be missed.',
@@ -688,10 +576,6 @@ print(balls)
       ask: 'You are given two cows and a list of who is whose mother. How are the two cows related? Print SIBLINGS if they have the same mother. Print a line like "X is the mother of Y" if one comes directly from the other (mother, grand-mother, great-grand-mother, and so on). Print a line like "X is the aunt of Y" if X is a sibling of one of Y\'s ancestors (aunt, great-aunt, and so on). Print COUSINS if they are related in any other way, and NOT RELATED if they aren\'t.',
       input: 'The first line has N and the two cows\' names. Each of the next N lines has X and Y, which means X is the mother of Y.',
       output: 'One line that describes how they are related. Read the official problem for the exact wording.',
-      starter: `# Blank editor, just like the real contest.
-# Each cow has at most one mother, so going up the tree is just one path.
-
-`,
       hints: [
         'Store each cow\'s mother in a dictionary. For each of the two cows, build a list: herself, her mother, her grandmother, and so on.',
         'Find the first name that is in both lists. Its position in each list, say i and j, tells you everything.',
@@ -784,21 +668,10 @@ else:
       ask: 'Cows have their own alphabet: the usual 26 letters, but in a different order. Bessie hums the whole alphabet over and over. Farmer John only hears some of the letters. What is the fewest times she must have hummed it for him to hear this string?',
       input: 'The first line is the cow alphabet. The second line is what Farmer John heard.',
       output: 'The fewest times she hummed the alphabet.',
-      starter: `alphabet = input()
-heard = input()
-
-hums = 1    # she has to hum at least once
-for i in range(1, len(heard)):
-    before = alphabet.index(heard[i - 1])
-    now = alphabet.index(heard[i])
-    # TODO: when does she have to start the alphabet again?
-
-print(hums)
-`,
       hints: [
         'Try it with the normal alphabet and the word "mood". Say it slowly. When do you have to go back to the start?',
         'If the next letter comes later in the alphabet, she can still be in the same hum. If it doesn\'t, she must have started again.',
-        'Add 1 when <code>now &lt;= before</code>. The equals sign matters: hearing the same letter twice needs two hums.'
+        'So count one hum to start, plus one each time the next letter doesn\'t come later in the alphabet. Hearing the same letter twice needs two hums.'
       ],
       solution: `alphabet = input()
 heard = input()
@@ -818,10 +691,6 @@ print(hums)
       ask: 'A counter shows how many days it has been since the cows last broke out. It is 0 on the day of a breakout and goes up by 1 each day. Some entries in the log are missing (-1). There was definitely a breakout on day 1. What are the fewest and the most breakouts there could have been? If the log is impossible, print -1.',
       input: 'The first line is N. The second line has the N entries.',
       output: 'The fewest and the most breakouts on one line, or just -1.',
-      starter: `n = int(input())
-log = list(map(int, input().split()))
-
-`,
       hints: [
         'One entry tells you about earlier days. If the counter is 3 today, what was it yesterday, and the two days before that?',
         'Fill in backwards from each known entry until you reach 0. If that goes before day 1, or disagrees with another entry, the log is impossible. Remember that day 1 has to be 0.',
@@ -857,10 +726,6 @@ else:
       ask: 'Farmer John wrote down his N cows, numbered 1 to N, in some order, then lost the paper. Bessie only wrote down the sum of each pair of neighbors. Work out the order. If more than one order works, print the one that comes first when you compare them number by number.',
       input: 'The first line is N, up to 1,000. The second line has the N - 1 sums.',
       output: 'The N cows in order, on one line.',
-      starter: `# Blank editor, just like the real contest.
-# What is the least you would need to know to work out everything else?
-
-`,
       hints: [
         'Suppose someone told you the first cow. What could you work out from the sums?',
         'Everything! The second cow is the first sum minus the first cow, and so on. So there are only N possible orders to try.',

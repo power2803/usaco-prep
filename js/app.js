@@ -119,7 +119,7 @@
         </div>
         <div class="row ready"><button type="button" class="btn" id="got">${STORE.seen(t.id) ? 'Go to practice' : 'I get it, start practicing'}${arrow}</button></div>
       </div></section>
-      <section class="wrap practice" id="practice"><div class="lead"><h2>Now you try</h2><p>The first problem gives you most of the code. ${t.practice.length > 2 ? 'The second only reads the input. ' : ''}The last one is blank, like the real contest.</p></div>
+      <section class="wrap practice" id="practice"><div class="lead"><h2>Now you try</h2><p>Every editor starts empty, like the real contest. Solve it any way you like. If your code passes the tests, your way is right. Hints are there if you get stuck.</p></div>
         ${t.practice.map((p, n) => `<details class="shell" data-n="${n}" ${(want ? want === p.cpid : !n) ? 'open' : ''} id="p${p.cpid}"><summary><span class="lvl">${p.level}</span><b>${esc(p.title)}</b><span class="ear${STORE.solved(p.cpid) ? ' full' : ''}">${STORE.solved(p.cpid) ? 'Solved' : 'To do'}</span></summary><div class="core body"></div></details>`).join('')}
       </section>
       <nav class="wrap pager" aria-label="Topics">${prev ? `<a href="#${prev.id}"><span>Back</span><b>${prev.name}</b></a>` : '<a href="#topics"><span>Back</span><b>All topics</b></a>'}${next ? `<a href="#${next.id}"><span>Next</span><b>${next.name}</b></a>` : '<a href="#home"><span>Next</span><b>Your plan</b></a>'}</nav>`;
@@ -173,7 +173,7 @@
       <div class="ed"></div><div class="row onward"></div>
       <div class="help"><ol class="hints"></ol><div class="row"><button type="button" class="btn small plain hint">Show a hint</button><button type="button" class="btn small plain sol">Show the solution</button></div><div class="answer"></div></div>`;
     EDITOR.mount(body.querySelector('.ed'), {
-      cpid: p.cpid, code: p.starter, sample: TESTS[p.cpid][0], tests: TESTS[p.cpid], link: link(p.cpid), label: `Your code for ${p.title}`,
+      cpid: p.cpid, code: '', sample: TESTS[p.cpid][0], tests: TESTS[p.cpid], link: link(p.cpid), label: `Your code for ${p.title}`,
       onSolved() { const s = d.querySelector('.ear'); s.textContent = 'Solved'; s.classList.add('full'); if (motion) gsap.fromTo(s, { scale: 1.5, rotate: -8 }, { scale: 1, rotate: 0, duration: .5, ease: 'power3.out' }); const n = PLAN.next(), box = body.querySelector('.onward'); box.innerHTML = n ? `<a class="btn" href="${n.href}">Next: ${esc(n.title)}${arrow}</a><a class="btn plain" href="#home">Back to my plan</a>` : `<a class="btn" href="#home">Back to my plan${arrow}</a>`; }
     });
     let shown = 0;
@@ -184,7 +184,7 @@
     };
     sol.onclick = () => {
       const on = !ans.innerHTML;
-      ans.innerHTML = on ? `<pre>${esc(p.solution)}</pre><p class="fine">Read it, close it, then try writing it yourself. That is what makes it stick.</p>` : '';
+      ans.innerHTML = on ? `<pre>${esc(p.solution)}</pre><p class="fine">This is only one way to do it. If yours passes the tests, it's just as good. If you were stuck, read this, close it, then write your own.</p>` : '';
       sol.textContent = on ? 'Hide the solution' : 'Show the solution';
     };
   }

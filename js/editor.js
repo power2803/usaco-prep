@@ -101,14 +101,15 @@ window.EDITOR = (() => {
   // host: where to put it. o: { cpid, code, sample, onLine, tests, onSolved, label }
   function mount(host, o) {
     const saved = o.tests ? STORE.draft(o.cpid) : null;
+    const resetText = o.code ? 'Reset code' : 'Clear code';
     host.innerHTML = `
-      <div class="ide">
+      <div class="ide${o.tests ? ' own-code' : ''}">
         <div class="ide-code"><textarea aria-label="${esc(o.label)}"></textarea></div>
         <div class="ide-bar">
           <button type="button" class="btn small" data-a="run">Run</button>
           ${o.tests ? '<button type="button" class="btn small tag" data-a="check">Check my answer</button>' : ''}
           <button type="button" class="btn small ghost" data-a="stop" hidden>Stop</button>
-          <button type="button" class="btn small ghost" data-a="reset">Reset code</button>
+          <button type="button" class="btn small ghost" data-a="reset">${resetText}</button>
         </div>
         <div class="ide-io">
           <label>Input<textarea class="in" spellcheck="false" rows="4">${esc(o.sample[0].trimEnd())}</textarea></label>
@@ -126,7 +127,7 @@ window.EDITOR = (() => {
         extraKeys: { Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection('    ', 'end'), 'Shift-Tab': c => c.indentSelection('subtract'), Esc: c => c.getInputField().blur(), 'Cmd-Enter': () => run(), 'Ctrl-Enter': () => run() }
       });
       cm.getInputField().setAttribute('aria-label', o.label);
-    } else { area.rows = o.code.split('\n').length + 1; area.className = 'plain-code'; }
+    } else { area.rows = Math.max(10, o.code.split('\n').length + 1); area.className = 'plain-code'; }
     const get = () => cm ? cm.getValue() : area.value;
     const set = t => { if (cm) cm.setValue(t); else area.value = t; };
 
@@ -218,8 +219,8 @@ window.EDITOR = (() => {
       if (a === 'check') check();
       if (a === 'stop') { stopped = true; PY.stop(); }
       if (a === 'reset') {
-        if (get() !== o.code && !sure) { b.textContent = 'Click again to erase'; sure = setTimeout(() => { sure = 0; b.textContent = 'Reset code'; }, 3000); return; }
-        clearTimeout(sure); sure = 0; b.textContent = 'Reset code';
+        if (get() !== o.code && !sure) { b.textContent = 'Click again to erase'; sure = setTimeout(() => { sure = 0; b.textContent = resetText; }, 3000); return; }
+        clearTimeout(sure); sure = 0; b.textContent = resetText;
         set(o.code); markError(null); if (o.tests) STORE.setDraft(o.cpid, null);
         $('.in').value = o.sample[0].trimEnd(); out.textContent = 'Press Run to see the output.';
         if (o.tests) $('.grade').innerHTML = '';
