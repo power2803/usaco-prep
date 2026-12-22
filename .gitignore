@@ -1,0 +1,9 @@
+# Private: your own answers and progress
+my-progress.json
+my-progress.json.new
+
+# Notes and tools that only matter on my computer
+PLAN.md
+.claude/
+__pycache__/
+.DS_Store
