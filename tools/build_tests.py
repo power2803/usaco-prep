@@ -380,16 +380,25 @@ def photos(n):
     return lines(n, [x + y for x, y in zip(a, a[1:])])
 
 
+# This makes the tests that are too big to store. It goes into tests.js as well.
+MAKE = """// Makes a huge test. rnd(a, b) picks a whole number from a to b, the same ones every time.
+window.MAKE = code => {
+  let s = 7;
+  const rnd = (a, b) => { s = Math.imul(s ^ s >>> 15, s | 1); s ^= s + Math.imul(s ^ s >>> 7, s | 61); s = s + 0x6D2B79F5 | 0; return a + ((s ^ s >>> 14) >>> 0) % (b - a + 1); };
+  return new Function('rnd', code)(rnd);
+};
+"""
+
+
 class Big:
-    """A test too big to store. This Python makes the input, here and in the browser."""
+    """A test too big to store. This JavaScript makes the input, here and in the browser."""
 
     def __init__(self, note, code):
-        self.note, self.code = note, "import random\nR = random.Random(7)\n" + code
+        self.note, self.code = note, code
 
     def text(self):
-        scope = {}
-        exec(self.code, scope)
-        return scope["data"]
+        js = "global.window={};" + MAKE + "process.stdout.write(window.MAKE(process.argv[1]))"
+        return subprocess.run(["node", "-e", js, self.code], capture_output=True, text=True, check=True).stdout
 
 
 TESTS.update({
@@ -400,15 +409,15 @@ TESTS.update({
          + [lines(n, *[[letters(R.randint(1, 10), p), letters(R.randint(1, 10), p)] for _ in range(n)]) for n, p in ((3, "abc"), (20, "aeioust"), (100, "abcdefghijklmnopqrstuvwxyz"))],
     736: [lines([2, 4], "ACGT", "ATGA", "CCTA", "GTTT")] + [lines([1, 1], "A", "A"), lines([1, 1], "A", "C")] + [genomes(n, m) for n, m in ((2, 8), (3, 30), (10, 100), (100, 100))],
     1251: [lines(5, [3, 8, 5, 8, 2])] + [lines(1, [7]), lines(4, [1, 2, 3, 6]), lines(3, [2, 2, 2]), row(30, 1, 100), row(1000, 1, 1000),
-           Big("100,000 random prices", "data = '100000\\n' + ' '.join(str(R.randint(1, 10**6)) for _ in range(100000)) + '\\n'")],
+           Big("100,000 random prices", "return '100000\\n' + Array.from({ length: 100000 }, () => rnd(1, 1000000)).join(' ') + '\\n'")],
     1299: [lines([3, 12], [1, 3], [2, 2], [9, 6])] + [lines([1, 1], [1, 9]), lines([1, 10**14], [1, 5]), lines([1, 10**14], [10**14, 10**9])]
           + [hungry(n, t, b) for n, t, b in ((5, 20, 4), (100, 1000, 15), (100, 10**14, 10**9), (1000, 10**14, 10**9))],
     1203: [lines(2, 5, [2, 3, 1, 4, 5], 4, [4, 1, 3, 4])] + [lines(1, 1, [5]), lines(2, 4, [0, 0, 0, 0], 3, [0, 7, 0])]
           + [sleeping(c) for c in ([(3, 6, 2), (2, 9, 3), (5, 4, 1)], [(20, 30, 4)] * 5, [(100, 100, 5)] * 3)]
-          + [Big("100,000 numbers that add up to 720,720", "a = [0] * 100000\nfor _ in range(720720): a[R.randrange(100000)] += 1\ndata = '1\\n100000\\n' + ' '.join(map(str, a)) + '\\n'")],
+          + [Big("100,000 numbers that add up to 720,720", "const a = Array(100000).fill(0); for (let i = 0; i < 720720; i++) a[rnd(0, 99999)]++; return '1\\n100000\\n' + a.join(' ') + '\\n'")],
     1155: [lines(6, "GGHGGG")] + [lines(3, "GGG"), lines(3, "GHG"), lines(4, "GHHH"), lines(10, letters(10, "GH")), lines(50, letters(50, "GGGGH")), lines(500, letters(500, "GH")),
-           Big("500,000 random cows", "data = '500000\\n' + ''.join(R.choice('GGGGGGGH') for _ in range(500000)) + '\\n'"),
-           Big("500,000 cows, with one H in the middle", "data = '500000\\n' + 'G' * 250000 + 'H' + 'G' * 249999 + '\\n'")],
+           Big("500,000 random cows", "return '500000\\n' + Array.from({ length: 500000 }, () => 'GGGGGGGH'[rnd(0, 7)]).join('') + '\\n'"),
+           Big("500,000 cows, with one H in the middle", "return '500000\\n' + 'G'.repeat(250000) + 'H' + 'G'.repeat(249999) + '\\n'")],
     1276: [lines([2, 3], [2, 4, 3], [6, 7, 2], [1, 5, 3, 7], [4, 8, 2, 4], [1, 10, 3, 9])] + [aircon(n, m) for n, m in ((1, 1), (2, 4), (5, 10), (15, 10), (20, 10))],
     1205: [lines(4, "CATSUP", "OWLETS", "DOGMAN", "BIRDHY", "COW", "DAD", "TOAD", "ZOO")] + [blocks(n) for n in (3, 10, 10, 10)],
     857: [lines([10] * 9 + [20], [30] * 10)] + [lines([5] * 10, [5] * 10)] + [lines([R.randint(1, t) for _ in range(10)], [R.randint(1, t) for _ in range(10)]) for t in (3, 20, 100, 100)],
@@ -457,6 +466,6 @@ if __name__ == "__main__":
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(6) as pool:
         out = {c: list(pool.map(lambda t: pack(c, t), tests)) for c, tests in TESTS.items()}
-    (ROOT / "js/tests.js").write_text("// Made by tools/build_tests.py. Don't edit by hand.\nwindow.TESTS = "
+    (ROOT / "js/tests.js").write_text("// Made by tools/build_tests.py. Don't edit by hand.\n" + MAKE + "window.TESTS = "
                                       + json.dumps(out, separators=(",", ":")) + ";\n")
     print(f"{len(out)} problems, {sum(map(len, out.values()))} tests")
